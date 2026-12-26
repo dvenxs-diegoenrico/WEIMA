@@ -130,7 +130,7 @@ def card(p):
     tallas = ' '.join(p['tallas'])
     return f'''<li class="card" data-tipo="{p["tipo"]}" data-tallas="{tallas}">
   <a href="producto-{p["id"]}.html">
-    <div class="card-img"><img src="assets/img/{p["fotos"][0]}" alt="{p["nombre"]} {p["color"].lower()}, ilustración de muestra" width="400" height="400" loading="lazy"></div>
+    <div class="card-img"><img style="view-transition-name: pieza-{p["id"]}" src="assets/img/{p["fotos"][0]}" alt="{p["nombre"]} {p["color"].lower()}, ilustración de muestra" width="400" height="400" loading="lazy"></div>
     <h3 class="card-name">{p["nombre"]}</h3>
     <p class="card-meta"><span>{p["color"]}</span><span class="mono">$[PRECIO]</span></p>
   </a>
@@ -197,7 +197,7 @@ home = f'''
 </section>
 
 <section class="calm" aria-labelledby="calm-title" data-calm>
-  <div class="calm-head"><img src="assets/img/head1.webp" alt="Cabeza de Weima con capucha, mirada aburrida" width="520" height="520" loading="lazy" data-calm-img></div>
+  <div class="calm-head"><div class="calm-sprite" data-calm-sprite="assets/img/cabeza.webp"><img src="assets/img/cabeza-frente.webp" alt="Weima con la capucha puesta y mirada aburrida" width="360" height="360" loading="lazy"></div></div>
   <div class="calm-copy">
     <h2 id="calm-title" class="h2">Weima no se inmuta.</h2>
     <p>Mueve el cursor. Voltea a verte, pero la cara no le cambia.</p>
@@ -250,7 +250,7 @@ for p in PRODUCTOS:
     body = f'''
 <div class="pdp">
   <section class="gallery" aria-label="Fotos">
-    <div class="gallery-main"><img src="assets/img/{fotos[0]}" alt="{main_alt(fotos[0])}" width="600" height="600" data-gallery-main></div>
+    <div class="gallery-main"><img src="assets/img/{fotos[0]}" alt="{main_alt(fotos[0])}" width="600" height="600" style="view-transition-name: pieza-{p["id"]}" data-gallery-main></div>
     {thumbs}
     <p class="gallery-note mono">Imágenes de muestra. Faltan las fotos reales de la prenda.</p>
   </section>
