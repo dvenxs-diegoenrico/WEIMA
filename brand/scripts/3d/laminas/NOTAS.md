@@ -81,3 +81,23 @@ Orden: `acaba.py a.blend` -> `gestos.py a.blend g.blend` -> `esqueleto.py g.blen
 - Toma animada por capas: `metro_anim.py capa` (fondoA, fondoB, columna, tren, weima, baile, hojas) y `metro_compone.py` (paralaje, luz del tren, resplandor, grano, logotipo). `MODO=bucle` saca el ciclo de 72 cuadros que usa el sitio.
 - La capa de Weima usa un plano liso que solo recibe sombra y render por region: 30 s por cuadro en vez de 110.
 - Un comentario `#` a media linea corta el resto de la linea: paso dos veces.
+
+## Tecnicas de render (revision con audita3d.py)
+
+`python3 audita3d.py archivo.blend` dice cuales tiene cada archivo (`MEJORA=1` aplica antes el acabado de Weima).
+
+| Tecnica | Donde vive |
+| --- | --- |
+| Ruido procedural | `materiales.mejora()` (rugosidad y microrelieve de piel, felpa y cuero); `metro.py` `ensucia()` (mugre, oxido, desgaste) |
+| Mapa de normales | Relieve horneado por pieza (`*_relieve`) mas microrelieve encima |
+| Oclusion ambiental | Horneada en el color y, ademas, nodo de oclusion en el render (`mejora()` y `metro_clase.py`) |
+| Capa transparente (coat) | Ojos, nariz y tenis de Weima; patineta; piezas de marca; piso, acero pintado y madera del anden |
+| Mapa de rugosidad | `Cara_rugosidad` horneada; el resto por ruido |
+| Dispersion bajo la superficie | Piel, orejas y cuerpo; vinil de las piezas de marca |
+| Reflejo en plano | Piso pulido y humedo del anden. El reflejo del tren y el de Weima se rinden como capas (`reflejo`, `wref`) y se suman al componer |
+| Niebla volumetrica | Volumen `Neblina` del anden |
+| Sombra suave con direccion | Luz principal de area chica mas el foco del charco |
+| Causticas | Charco con ondas de geometria, foco marcado como luz de causticas y piso que las recibe. Con un charco tan bajo se notan poco |
+| Borde fresnel | `mejora()` en piel y tela; acero del tren en `metro_clase.py` |
+| Resplandor de lo emisivo | Tubos y ventanas emisivos; el resplandor se hace al componer (`metro_compone.py`) |
+| Malla densa | Weima: 166 mil caras con subdivision en 12 piezas |

@@ -85,16 +85,30 @@ if CAPA in('fondoA','fondoB'):
     cuadro(0); rinde(CAPA)
 elif CAPA=='columna':
     ver(W+TR+HO,rend=False); NE.hide_render=True; ver([o for o in MET if o not in COL1],cam=False); sc.render.film_transparent=True; sc.cycles.samples=int(E('MU',128)); [setattr(o.data,'energy',E0[o.name]*.75) for o in TREN]; cuadro(0); rinde('columna')
+elif CAPA=='reflejo':      # reflejo del tren en el piso humedo: se rinde el piso con el tren oculto a la camara y se le resta el mismo piso sin tren
+    ver(W+HO+COL1,rend=False); NE.hide_render=True; sc.render.film_transparent=False; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.9; sc.cycles.samples=int(E('MU',64)); [setattr(o.data,'energy',0) for o in TREN]
+    sc.render.use_border=True; sc.render.use_crop_to_border=False; sc.render.border_min_x=0; sc.render.border_max_x=1; sc.render.border_min_y=0; sc.render.border_max_y=.52
+    ver(TR,rend=False); cuadro(0); rinde('reflejo_base'); ver(TR,rend=True,cam=False)
+    for f in range(F0,F1 or 12): cuadro(f); rinde(f'reflejo_{f:02d}')
 elif CAPA=='tren':
     ver(W+HO+COL1,rend=False); NE.hide_render=True; ver([o for o in MET if o not in TR],hold=True); sc.render.film_transparent=True; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.9; sc.cycles.samples=int(E('MU',64))
     for f in range(F0,F1 or 12): cuadro(f); rinde(f'tren_{f:02d}')
 elif CAPA in('weima','baile'):
     ver(TR+HO+COL1,rend=False); NE.hide_render=True; ver(MET,cam=False); sc.render.film_transparent=True; sc.render.use_motion_blur=RIG; sc.render.motion_blur_shutter=.4; sc.cycles.samples=int(E('MU',56)); sc.view_settings.exposure=E('EXPW',-1.05)
-    bpy.ops.mesh.primitive_plane_add(size=1,location=(0,-.3,.0015)); pl=bpy.context.object; pl.name='Recibe sombra'; pl.scale=(2.6,3.4,1); pl.is_shadow_catcher=True      # plano liso: solo recoge la sombra de Weima
+    bpy.ops.mesh.primitive_plane_add(size=1,location=(0,-.3,.0015)); pl=bpy.context.object; pl.name='Recibe sombra'; pl.scale=(2.6,3.4,1); pl.is_shadow_catcher=True
+    if E('MOJADO',0):      # el plano que recoge la sombra tambien es piso mojado: devuelve el reflejo de Weima
+        pm=bpy.data.materials.new('Recibe'); pm.use_nodes=True; pi=pm.node_tree.nodes['Principled BSDF'].inputs; pi['Base Color'].default_value=(.13,.125,.12,1); pi['Roughness'].default_value=.2; pi['Coat Weight'].default_value=.55; pi['Coat Roughness'].default_value=.06; pl.data.materials.append(pm)      # plano liso: solo recoge la sombra de Weima
     sc.render.use_border=True; sc.render.use_crop_to_border=False; sc.render.border_min_x=.33 if RIG else .36; sc.render.border_max_x=.67 if RIG else .64; sc.render.border_min_y=.05; sc.render.border_max_y=.76
     O['Principal'].data.energy=E0['Principal']*1.5; O['Principal'].data.size=.3; O['Relleno'].data.energy=E0['Relleno']*.5; [setattr(o.data,'energy',E0[o.name]*.45) for o in BASE if o.name.startswith('Luz fluorescente')]      # una luz manda: sombra con forma
     for f in range(F0,F1 or (48 if RIG else 72)):
         k=parpadeo_tren(f); [setattr(o.data,'energy',E0[o.name]*k*.8) for o in TREN]; cuadro(f); rinde(('b_' if RIG else 'w_')+f'{f:03d}')
+elif CAPA=='wref':      # reflejo de Weima en el piso humedo: un plano que solo refleja, con Weima oculto a la camara; se le resta el mismo plano sin Weima
+    ver(TR+HO+COL1,rend=False); NE.hide_render=True; ver(MET,cam=False); sc.render.film_transparent=False; sc.render.use_motion_blur=False; sc.cycles.samples=int(E('MU',40)); sc.view_settings.exposure=E('EXPW',-1.05)
+    bpy.ops.mesh.primitive_plane_add(size=1,location=(0,-.3,.0015)); pl=bpy.context.object; pl.name='Espejo'; pl.scale=(2.6,3.4,1); pm=bpy.data.materials.new('Espejo'); pm.use_nodes=True; pi=pm.node_tree.nodes['Principled BSDF'].inputs; pi['Base Color'].default_value=(0,0,0,1); pi['Roughness'].default_value=.16; pi['Coat Weight'].default_value=.55; pi['Coat Roughness'].default_value=.06; pl.data.materials.append(pm)
+    sc.render.use_border=True; sc.render.use_crop_to_border=False; sc.render.border_min_x=.30; sc.render.border_max_x=.70; sc.render.border_min_y=0; sc.render.border_max_y=.42
+    O['Principal'].data.energy=E0['Principal']*1.5; O['Principal'].data.size=.3; O['Relleno'].data.energy=E0['Relleno']*.5; [setattr(o.data,'energy',E0[o.name]*.45) for o in BASE if o.name.startswith('Luz fluorescente')]; [setattr(o.data,'energy',E0[o.name]*.5) for o in TREN]
+    ver(W,rend=False); cuadro(0); rinde('wr_base'); ver(W,rend=True,cam=False)
+    for f in range(F0,F1 or 72): cuadro(f); rinde(f'wr_{f:03d}')
 elif CAPA=='hojas':
     ver(TR+COL1,rend=False); NE.hide_render=True; ver(MET,cam=False); ver(HO,cam=True); ver(W,hold=True); sc.render.film_transparent=True; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.6; sc.cycles.samples=int(E('MU',40)); [setattr(o.data,'energy',E0[o.name]*.7) for o in TREN]
     for f in range(F0,F1 or 72): cuadro(f); rinde(f'h_{f:03d}')

@@ -7,6 +7,11 @@ def lee(n):
     im=cv2.imread(A+n+'.png',cv2.IMREAD_UNCHANGED).astype(np.float32); im/=65535. if im.dtype==np.float32 and im.max()>300 else 255.; im=im[...,[2,1,0,3]] if im.shape[2]==4 else np.dstack([im[...,::-1],np.ones(im.shape[:2],np.float32)]); return im
 lin=lambda c:np.power(np.clip(c,0,1),2.2); srgb=lambda c:np.power(np.clip(c,0,1),1/2.2)
 fA=lee('fondoA'); fB=lee('fondoB'); col=lee('columna'); H,W=fA.shape[:2]; LA=lin(fA[...,:3]); LB=lin(fB[...,:3])
+hay=lambda n:os.path.exists(A+n+'.png'); _mem={}
+def dif(n,base,umbral=.004):      # lo que una capa agrega sobre su base (reflejos), en lineal
+    if n not in _mem: _mem[n]=lin(lee(n)[...,:3])-_mem.setdefault(base,lin(lee(base)[...,:3]))-umbral
+    return _mem[n]
+REFT=hay('reflejo_base'); REFW=hay('wr_base'); KT=float(os.environ.get('REFTREN','.9')); KW=float(os.environ.get('REFWEIMA','.8'))
 def parpadeo(f): q=f%12; return max(0,1-.78*math.exp(-((q-6)/1.25)**2))*(.88+.12*math.sin(2*math.pi*f/2.4))
 def escala(im,s,cx,cy):      # crece alrededor de un punto (empuje de camara)
     M=np.float32([[s,0,cx*(1-s)],[0,s,cy*(1-s)]]); return cv2.warpAffine(im,M,(im.shape[1],im.shape[0]),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
@@ -21,8 +26,8 @@ yy,xx=np.mgrid[0:H,0:W].astype(np.float32); vin=1-.42*np.clip(((xx-W/2)/(W*.62))
 def cuadro(F,e=None,wc=None,ciclo=72,entre=None,limpio=False,gan=None):
     """e: avance del empuje 0..1; wc: prefijo de la capa del personaje; entre(b,sw,cx,cy): dibuja graficos dentro de la escena, detras de Weima; limpio: sin entrada ni logotipo"""
     e=(.5 if BUCLE else ease(F/(TOT-1))*.5+.5*F/(TOT-1)) if e is None else e; sf=1+.045*e; sw=1+.075*e; sc_=1+.16*e; cx,cy=W*.50,H*.60
-    b=LA+LB*parpadeo(F)*float(os.environ.get('TRENLUZ','.42')); tr=pre(capa(f'tren_{F%12:02d}')); b=sobre(b,tr); b=escala(b,sf,cx,cy)
-    b=entre(b,sw,cx,cy) if entre else b; w=capa(f'{wc or WC}{F%ciclo:03d}'); g=w[...,:3]; lu=g.mean(-1,keepdims=True); g=np.power(np.clip(lu+(g-lu)*1.25,0,None),1.22)*(gan or GAN); g=g*.955+np.array((.16,.17,.19),np.float32)*.045; w[...,:3]=g; som=(lu[...,0]<.004); al=w[...,3]; cuerpo=np.where(som,0,al); pie=cuerpo.copy(); pie[:int(H*.80)]=0; con=cv2.GaussianBlur(np.roll(pie,int(H*.008),0),(0,0),W/140,sigmaY=H/190)*.9; con=np.maximum(con,cv2.GaussianBlur(np.roll(pie,int(H*.012),0),(0,0),W/45,sigmaY=H/110)*.55)      # contacto bajo los tenis
+    b=LA+LB*parpadeo(F)*float(os.environ.get('TRENLUZ','.42')); b=b+(np.clip(dif(f'reflejo_{F%12:02d}','reflejo_base'),0,None)*KT if REFT else 0); tr=pre(capa(f'tren_{F%12:02d}')); b=sobre(b,tr); b=escala(b,sf,cx,cy)
+    b=entre(b,sw,cx,cy) if entre else b; b=np.clip(b+escala(np.clip(dif(f'wr_{F%ciclo:03d}','wr_base',0),-.25,1)*KW,sw,cx,cy),0,None) if REFW and (wc or WC)==WC else b; w=capa(f'{wc or WC}{F%ciclo:03d}'); g=w[...,:3]; lu=g.mean(-1,keepdims=True); g=np.power(np.clip(lu+(g-lu)*1.25,0,None),1.22)*(gan or GAN); g=g*.955+np.array((.16,.17,.19),np.float32)*.045; w[...,:3]=g; som=(lu[...,0]<.004); al=w[...,3]; cuerpo=np.where(som,0,al); pie=cuerpo.copy(); pie[:int(H*.80)]=0; con=cv2.GaussianBlur(np.roll(pie,int(H*.008),0),(0,0),W/140,sigmaY=H/190)*.9; con=np.maximum(con,cv2.GaussianBlur(np.roll(pie,int(H*.012),0),(0,0),W/45,sigmaY=H/110)*.55)      # contacto bajo los tenis
     w[...,3]=np.where(som,np.clip(np.maximum(al*float(os.environ.get('SOMBRA','3.4')),con),0,.8),al); w=pre(w); h=pre(capa(f'h_{F%72:03d}')); b=sobre(b,escala(w,sw,cx,cy)); b=sobre(b,escala(h,sw,cx,cy)); c=pre(np.dstack([lin(col[...,:3]),col[...,3]])); b=sobre(b,escala(c,sc_,0,H))
     # resplandor: lo muy claro se abre un poco
     br=np.clip(b-.82,0,None); br=cv2.GaussianBlur(br,(0,0),W/90)+.6*cv2.GaussianBlur(br,(0,0),W/28); b=b+.55*br

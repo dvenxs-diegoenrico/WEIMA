@@ -36,7 +36,16 @@ def mejora():
             if tipo=='v': q=N.new('ShaderNodeTexVoronoi'); q.inputs['Scale'].default_value=esc; sal=q.outputs['Distance']
             else: q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=esc; q.inputs['Detail'].default_value=2; sal=q.outputs['Fac']
             L.new(c.outputs['Object'],q.inputs['Vector']); bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=fu; bu.inputs['Distance'].default_value=di; L.new(sal,bu.inputs['Height']); L.new(nm.outputs[0],bu.inputs['Normal']); L.new(bu.outputs[0],I['Normal'])
-        m['acabado']=2; hechos.append(k)
+        # oclusion ambiental en el render: asienta pliegues y uniones, encima de la que va horneada en el color
+        bc=I['Base Color']
+        if bc.links:
+            src=bc.links[0].from_socket; ao=N.new('ShaderNodeAmbientOcclusion'); ao.samples=8; ao.inputs['Distance'].default_value=.045; L.new(src,ao.inputs['Color']); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=.5
+            L.new(src,mx.inputs[6]); L.new(ao.outputs['AO'],mx.inputs[7]); L.new(mx.outputs[2],bc)
+        # borde fresnel: el canto que mira de lado se enciende un poco, como contraluz en vinil
+        if k!='Cara':
+            lw=N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value=.18; pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(lw.outputs['Facing'],pw.inputs[0]); pw.inputs[1].default_value=3.2
+            fz=N.new('ShaderNodeMath'); fz.operation='MULTIPLY'; L.new(pw.outputs[0],fz.inputs[0]); fz.inputs[1].default_value={'Capucha':.20,'Ropa':.16}.get(k,.26); L.new(fz.outputs[0],I['Emission Strength']); I['Emission Color'].default_value=(1,.95,.88,1)
+        m['acabado']=3; hechos.append(k)
     return hechos
 if __name__=='__main__':
     import sys,os; bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); print('acabado en',mejora()); bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[2]),compress=True)
