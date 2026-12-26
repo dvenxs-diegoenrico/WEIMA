@@ -321,7 +321,8 @@ p { max-width: 62ch; }
 /* ---------- producto ---------- */
 .pdp { display: grid; gap: 2rem; padding: 1.25rem var(--pad) clamp(4rem, 9vw, 7rem); max-width: var(--max); margin: 0 auto; }
 .gallery-main { background: var(--plata); border-radius: var(--r-img); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
-.gallery-main img { width: 86%; height: 86%; object-fit: contain; }
+.gallery-main { position: relative; }
+.gallery-main img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
 .thumbs { display: flex; gap: .6rem; margin-top: .75rem; }
 .thumb { width: 72px; height: 72px; padding: 4px; border: 3px solid transparent; border-radius: 14px; background: var(--plata); cursor: pointer; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }
@@ -387,9 +388,46 @@ p { max-width: 62ch; }
   .prose-page:has(.about-mark) { grid-template-columns: 360px 1fr; align-items: start; }
 }
 
+/* ---------- animaciones de Weima: hoja de cuadros (6 columnas), solo corre cuando se ve ---------- */
+.sprite { position: relative; aspect-ratio: 300 / 375; }
+.sprite img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sprite.on { background: var(--sprite) 0 0 / 600% calc(var(--rows) * 100%) no-repeat; background-position: calc(var(--c, 0) * 20%) calc(var(--r, 0) * 100% / (var(--rows) - 1)); }
+.sprite.on img { visibility: hidden; }
+
+/* franja podotáctil del andén */
+.podo { height: 30px; background: var(--tinta) url(img/patrones/podotactil.svg) center / 30px; }
+
+.mov { padding: clamp(3rem, 8vw, 6rem) var(--pad); max-width: var(--max); margin: 0 auto; }
+.mov-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.mov-stage { aspect-ratio: 4 / 5; border-radius: var(--r-img); overflow: hidden; display: grid; place-items: end center; background-color: var(--tinta); }
+.mov-stage .sprite { height: 90%; }
+.mov-patina .mov-stage { background: var(--tinta) url(img/patrones/via.svg) 0 100% / 150px auto repeat-x; }
+.mov-baila .mov-stage { background: var(--rojo) url(img/patrones/rafaga.svg) center / 240px; }
+.mov-saluda .mov-stage { background: var(--plata) url(img/patrones/anden.svg) center / 190px; }
+.mov-sacude .mov-stage { background: var(--cobalto) url(img/patrones/hojas.svg) center / 220px; box-shadow: inset 0 0 0 4px var(--tinta); }
+.mov-name { display: flex; align-items: center; gap: .5rem; margin: .75rem 0 0; font: 700 1.125rem/1.2 var(--f-sub); }
+.mov-name .icon { width: 28px; height: 28px; flex: none; }
+@media (min-width: 760px) { .mov-grid { grid-template-columns: repeat(4, 1fr); gap: 2rem; } }
+
+/* banda de la calle: Weima cruza en patineta antes del pie */
+.calle { position: relative; height: 150px; overflow: hidden; background: var(--tinta) url(img/patrones/via.svg) 0 calc(100% + 18px) / 190px auto repeat-x; }
+.calle-weima { position: absolute; bottom: 30px; left: 0; height: 112px; aspect-ratio: 300 / 375; animation: cruza 16s linear infinite; }
+.calle-weima .sprite { height: 100%; }
+@keyframes cruza { from { transform: translateX(-120px); } to { transform: translateX(100vw); } }
+@media (min-width: 760px) { .calle { height: 200px; } .calle-weima { height: 160px; } }
+
+.tag-star { position: absolute; top: -34px; right: -6px; width: 88px; height: auto; transform: rotate(14deg); }
+@media (min-width: 760px) { .tag-star { right: -26px; width: 104px; top: -38px; } }
+
+.calcos { grid-column: 1 / -1; list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 2.5rem; }
+.calcos img { height: clamp(120px, 22vw, 210px); width: auto; display: block; }
+.calcos li:nth-child(odd) { transform: rotate(-5deg); }
+.calcos li:nth-child(even) { transform: rotate(4deg); }
+
 /* ---------- movimiento reducido ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .mq-track:nth-child(2) { display: none; }
   .marquee { justify-content: center; }
+  .calle-weima { left: 12%; }
 }

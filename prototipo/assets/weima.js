@@ -108,6 +108,29 @@ async function initTurn(el) {
   }
 }
 
+/* ---------- animaciones de Weima: la hoja se carga al acercarse y avanza a 12 cuadros por segundo mientras se ve ---------- */
+$$('.sprite').forEach(el => {
+  const n = +el.dataset.n, cols = 6;
+  el.style.setProperty('--rows', Math.ceil(n / cols));
+  if (reduced) return;
+  let k = 0, timer = 0, ready = false, asked = false;
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (!e.isIntersecting) return;
+    if (!asked) {
+      asked = true;
+      const src = new URL(el.dataset.sprite, location.href).href, im = new Image();
+      im.src = src;
+      im.decode().then(() => { el.style.setProperty('--sprite', `url(${src})`); el.classList.add('on'); ready = true; }).catch(() => {});
+    }
+    timer = setInterval(() => {
+      if (!ready) return;
+      k = (k + 1) % n;
+      el.style.setProperty('--c', k % cols); el.style.setProperty('--r', Math.floor(k / cols));
+    }, 83);
+  }, { rootMargin: '120px' }).observe(el);
+});
+
 /* ---------- metro: el video corre solo cuando se ve; con movimiento reducido queda la imagen fija ---------- */
 const metro = $('[data-metro]');
 if (metro) {

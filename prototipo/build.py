@@ -17,7 +17,7 @@ TXT = '[TEXTO PENDIENTE]'
 # Catálogo de muestra. Nombres = tipo de prenda; precios y medidas pendientes.
 PRODUCTOS = [
     dict(id='sudadera', tipo='Sudaderas', nombre='Sudadera', color='Cobalto', tallas=['S', 'M', 'L', 'XL'],
-         fotos=['prendas/sudadera.svg', 'weima-frente.webp', 'weima-espalda.webp', 'weima-perfil.webp']),
+         fotos=['prendas/sudadera.svg', 'prendas/sudadera-3d.webp', 'weima-frente.webp', 'weima-espalda.webp', 'weima-perfil.webp']),
     dict(id='playera', tipo='Playeras', nombre='Playera', color='Tinta', tallas=['S', 'M', 'L', 'XL'],
          fotos=['prendas/playera.svg']),
     dict(id='shorts', tipo='Shorts', nombre='Shorts', color='Tinta', tallas=['S', 'M', 'L', 'XL'],
@@ -27,7 +27,7 @@ PRODUCTOS = [
     dict(id='calcetas', tipo='Calcetas', nombre='Calcetas', color='Crema', tallas=['Única'],
          fotos=['prendas/calcetas.svg']),
     dict(id='tabla', tipo='Tablas', nombre='Tabla', color='Cobalto', tallas=[P],
-         fotos=['prendas/tabla.svg']),
+         fotos=['prendas/tabla.svg', 'prendas/tabla-3d.webp']),
 ]
 TIPOS = ['Sudaderas', 'Playeras', 'Shorts', 'Gorras', 'Calcetas', 'Tablas']
 TALLAS = ['S', 'M', 'L', 'XL', 'Única']
@@ -93,7 +93,8 @@ def footer():
     info = [('Sobre WEIMA', 'sobre.html'), ('Guía de tallas', 'tallas.html'),
             ('Envíos y devoluciones', 'envios.html'), ('Contacto', 'contacto.html')]
     il = ''.join(f'<li><a href="{h}">{t}</a></li>' for t, h in info)
-    return f'''<footer class="site-footer">
+    return f'''<div class="calle" aria-hidden="true"><div class="calle-weima"><div class="sprite" data-sprite="assets/img/mov/patina.webp" data-n="24"><img src="assets/img/mov/patina-quieto.webp" alt="" width="300" height="375" loading="lazy"></div></div></div>
+<footer class="site-footer">
   <div class="footer-cols">
     <div><h2 class="footer-h">Tienda</h2><ul><li><a href="coleccion.html">Drop 01</a></li><li><a href="coleccion.html">Toda la colección</a></li></ul></div>
     <div><h2 class="footer-h">Ayuda</h2><ul>{il}</ul></div>
@@ -139,6 +140,14 @@ def card(p):
 # ---------- Home ----------
 grid = ''.join(card(p) for p in PRODUCTOS)
 marquee_item = f'<span>WEIMA</span>{icon("estrella", "mq-star")}<span>Drop 01</span>{icon("estrella", "mq-star")}<span>Skate &amp; Streetwear</span>{icon("estrella", "mq-star")}'
+MOV = [('patina', 'Patina', 'patineta', 24, 'Weima patinando, sin cambiar la cara'),
+       ('baila', 'Baila', 'rafaga', 24, 'Weima bailando con paso corto, sin cambiar la cara'),
+       ('saluda', 'Saluda', 'oreja', 30, 'Weima saludando con un movimiento de barbilla'),
+       ('sacude', 'Se sacude', 'pata', 27, 'Weima sacudiendo la cabeza')]
+mov = ''.join(
+    f'<li class="mov-card mov-{k}"><div class="mov-stage"><div class="sprite" data-sprite="assets/img/mov/{k}.webp" data-n="{n}">'
+    f'<img src="assets/img/mov/{k}-quieto.webp" alt="{alt}" width="300" height="375" loading="lazy"></div></div>'
+    f'<p class="mov-name">{icon(ic)}<span>{t}</span></p></li>' for k, t, ic, n, alt in MOV)
 home = f'''
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title" class="hero-mark"><span class="sr">WEIMA</span>{logo("logo-hero", morph=True)}</h1>
@@ -163,6 +172,7 @@ home = f'''
     <img src="assets/img/prendas/sudadera.svg" alt="" width="400" height="400">
     <p class="tag-folio mono">No. 001/150</p>
     <p class="tag-row mono"><span>Drop 01</span><span>Talla M</span></p>
+    <img class="tag-star" src="assets/img/estrella-3d.webp" alt="" width="322" height="300" loading="lazy">
   </div>
 </section>
 
@@ -172,12 +182,18 @@ home = f'''
 </section>
 
 <section class="metro" aria-labelledby="metro-title" data-metro>
-  <div class="metro-wall" data-depth="0.15"></div>
-  <div class="metro-train" data-depth="0.3"><div class="train-cars"></div></div>
-  <div class="metro-floor"></div>
-  <img class="metro-weima" data-depth="0.05" src="assets/img/weima-frente.webp" alt="Weima de pie en el andén, con las manos en la sudadera, mientras pasa el tren" width="440" height="600" loading="lazy">
-  <div class="papers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <picture>
+    <source media="(max-width: 759px)" srcset="assets/img/metro-poster-movil.webp" width="720" height="540">
+    <img class="metro-media" src="assets/img/metro-poster.webp" alt="Weima de pie en el andén, con las manos en la sudadera, mientras pasa el tren y vuelan hojas de papel" width="1280" height="544" loading="lazy">
+  </picture>
+  <video class="metro-media metro-video" data-src="assets/video/metro.mp4" data-src-movil="assets/video/metro-movil.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="metro-copy"><h2 id="metro-title" class="h2">Weima en el metro</h2><p>{TXT}</p></div>
+</section>
+<div class="podo" aria-hidden="true"></div>
+
+<section class="mov" aria-labelledby="mov-title">
+  <div class="sec-head"><h2 id="mov-title" class="h2">Weima en movimiento</h2></div>
+  <ul class="mov-grid">{mov}</ul>
 </section>
 
 <section class="calm" aria-labelledby="calm-title" data-calm>
@@ -220,7 +236,7 @@ SIZE_TABLE = '''<table class="size-table"><caption class="sr">Medidas en centím
 
 for p in PRODUCTOS:
     fotos = p['fotos']
-    alts = {'weima-frente.webp': 'Weima con la sudadera, de frente', 'weima-espalda.webp': 'Weima con la sudadera, de espaldas',
+    alts = {'prendas/sudadera-3d.webp': 'Sudadera cobalto con capucha crema, render 3D', 'prendas/tabla-3d.webp': 'Tabla con gráfico de WEIMA, render 3D por la base', 'weima-frente.webp': 'Weima con la sudadera, de frente', 'weima-espalda.webp': 'Weima con la sudadera, de espaldas',
             'weima-perfil.webp': 'Weima con la sudadera, de perfil'}
     main_alt = lambda f: alts.get(f, f'{p["nombre"]} {p["color"].lower()}, ilustración de muestra')
     thumbs = ''
@@ -281,7 +297,13 @@ text_page('sobre.html', 'Sobre WEIMA', 'Sobre WEIMA', f'''
 <h2 class="h3">Weima</h2>
 <p>Un braco de Weimar con la capucha puesta. No se inmuta.</p>
 <p>{TXT}</p>
-</div>''')
+</div>
+<ul class="calcos" aria-label="Calcomanías de Weima">
+<li><img src="assets/img/mov/calco-patina.webp" alt="Calcomanía de Weima patinando" width="298" height="420" loading="lazy"></li>
+<li><img src="assets/img/mov/calco-patineta.webp" alt="Calcomanía de la tabla por la base" width="347" height="260" loading="lazy"></li>
+<li><img src="assets/img/mov/calco-baila.webp" alt="Calcomanía de Weima bailando" width="247" height="420" loading="lazy"></li>
+<li><img src="assets/img/mov/calco-sacude.webp" alt="Calcomanía de Weima sacudiendo la cabeza" width="289" height="380" loading="lazy"></li>
+</ul>''')
 
 text_page('tallas.html', 'Guía de tallas', 'Guía de tallas', f'''
 <div class="prose">
