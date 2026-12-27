@@ -1,0 +1,6 @@
+"""calco.py : recorta un render con transparencia y le pone orilla crema de troquel"""
+import numpy as np,cv2; from PIL import Image; CRE=(242,235,221)
+def calco(src,dst,r=18,alto=1100):      # recorta, deja orilla crema pareja (troquel) y guarda con transparencia
+    im=np.array(Image.open(src).convert('RGBA')); a=im[...,3]; ys,xs=np.nonzero(a>20); im=im[max(0,ys.min()-4):ys.max()+4,max(0,xs.min()-4):xs.max()+4]; s=alto/im.shape[0]; im=cv2.resize(im,None,fx=s,fy=s,interpolation=cv2.INTER_LANCZOS4 if s>1 else cv2.INTER_AREA); im=cv2.copyMakeBorder(im,r*2,r*2,r*2,r*2,cv2.BORDER_CONSTANT,value=(0,0,0,0)); a=im[...,3]
+    k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); lleno=cv2.morphologyEx((a>40).astype(np.uint8)*255,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41))); o=cv2.dilate(lleno,k); o=cv2.GaussianBlur(o,(0,0),1.2); o=np.clip((o.astype(np.float32)-100)*4,0,255)
+    out=np.zeros_like(im).astype(np.float32); out[...,:3]=CRE; out[...,3]=o; af=(a.astype(np.float32)/255)[...,None]; out[...,:3]=out[...,:3]*(1-af)+im[...,:3]*af; out[...,3]=np.maximum(out[...,3],a); Image.fromarray(out.astype(np.uint8),'RGBA').save(dst); Image.fromarray(im,'RGBA').save(dst.replace('.png','-sin-orilla.webp'),quality=88)

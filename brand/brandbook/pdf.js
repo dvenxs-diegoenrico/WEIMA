@@ -1,0 +1,8 @@
+// node pdf.js entrada.html salida.pdf : imprime el brandbook. Con CAPTURAS=carpeta guarda ademas cada pagina en PNG y avisa si algo se sale.
+const {chromium}=require('playwright');(async()=>{const [,,a,b]=process.argv;const br=await chromium.launch();const p=await br.newPage({viewport:{width:1600,height:900}});
+const mal=[];p.on('requestfailed',r=>mal.push(r.url()));await p.goto('file://'+require('path').resolve(a));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+const rotas=await p.$$eval('img',e=>e.filter(i=>!i.naturalWidth).map(i=>i.src));console.log('faltan',JSON.stringify([...mal,...rotas]));
+// texto que se sale de la pagina o cae sobre el Weima de la esquina
+console.log(await p.evaluate(()=>{const o=[];document.querySelectorAll('.pg').forEach(s=>{const S=s.getBoundingClientRect(),f=s.querySelector('footer')?.getBoundingClientRect();s.querySelectorAll('h2,h3,p,li,dd,dt,figcaption').forEach(e=>{if(e.closest('footer'))return;const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();if(!r.width)return;if(r.right>S.right-20||r.bottom>S.bottom-16)o.push(s.id+' sale: '+e.textContent.slice(0,30));if(f&&r.right>f.left&&r.bottom>f.top&&r.left<f.right&&r.top<f.bottom)o.push(s.id+' esquina: '+e.textContent.slice(0,30))})});return o.join('\n')||'sin choques'}));
+if(process.env.CAPTURAS){for(const s of await p.$$('.pg'))await s.screenshot({path:process.env.CAPTURAS+'/'+await s.getAttribute('id')+'.png'})}
+if(b)await p.pdf({path:b,width:'1600px',height:'900px',printBackground:true,preferCSSPageSize:true,outline:false});await br.close()})();
